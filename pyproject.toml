@@ -23,6 +23,7 @@ dependencies = [
 [project.optional-dependencies]
 rss = ["feedparser>=6.0", "trafilatura>=1.8"]
 twitter = ["twscrape>=0.11"]
+admin = ["fastapi>=0.110", "uvicorn>=0.29", "jinja2>=3.1", "python-multipart>=0.0.9"]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.3"]
 
 [tool.ruff]

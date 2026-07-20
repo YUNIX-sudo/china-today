@@ -8,6 +8,7 @@ through `watchfiles` so the editor can tweak stop-words without a restart.
 from __future__ import annotations
 
 import asyncio
+import os
 import threading
 from pathlib import Path
 from typing import Any, Callable
@@ -19,7 +20,25 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 log = structlog.get_logger(__name__)
 
-CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+# Repo-relative config dir (dev / source checkout).
+_REPO_CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+# In a container the package is pip-installed into site-packages, so the
+# repo-relative path above does NOT point at the mounted config. Compose mounts
+# the config at /app/config; prefer that when present, and let CT_CONFIG_DIR
+# override either way.
+_CONTAINER_CONFIG_DIR = Path("/app/config")
+
+
+def _default_config_dir() -> Path:
+    env = os.getenv("CT_CONFIG_DIR")
+    if env:
+        return Path(env)
+    if _CONTAINER_CONFIG_DIR.is_dir():
+        return _CONTAINER_CONFIG_DIR
+    return _REPO_CONFIG_DIR
+
+
+CONFIG_DIR = _default_config_dir()
 
 
 class Settings(BaseSettings):
@@ -56,7 +75,7 @@ class Settings(BaseSettings):
     # feature flags
     escalation_enabled: bool = False
 
-    config_dir: Path = CONFIG_DIR
+    config_dir: Path = Field(default_factory=_default_config_dir)
 
 
 # ---- YAML schemas -------------------------------------------------------

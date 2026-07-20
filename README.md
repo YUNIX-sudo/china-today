@@ -136,6 +136,32 @@ posts published, L2 latency. Structured logs (`structlog`) go to stdout —
 
 The `llm` service's own health/status: http://localhost:8080/health.
 
+## Admin panel (optional)
+
+A small FastAPI + HTMX admin panel is available for the editor to calibrate the
+pipeline without touching code or SSHing in — the `.[admin]` extra (already
+bundled into the Docker image).
+
+```bash
+docker compose up -d admin
+```
+
+(or just `docker compose up -d`, which starts the whole stack including `admin`).
+Then open **http://localhost:8000**.
+
+It gives you:
+- **Dashboard** — per-status post counts and the top L1 drop reasons at a glance.
+- **Post inspector** — browse filtered/passed posts and see why each was dropped,
+  useful for tuning `filters.yaml`.
+- **Live config editing** — edit `filters.yaml`, `sources.yaml`, and `llm.yaml`
+  right in the browser. Edits are validated against the pydantic schema before
+  being written to disk, so a typo never reaches the running pipeline; a valid
+  save lands in `./config` on the host and the workers pick it up immediately
+  via `watchfiles` (no restart needed).
+
+It's entirely optional — the pipeline runs fine without it; skip the service if
+you don't need a browser UI.
+
 ## GPU (optional)
 
 Not required — the default `llm` service is CPU-only. If you have a CUDA or Metal

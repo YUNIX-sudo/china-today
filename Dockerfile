@@ -13,7 +13,7 @@ RUN apt-get update \
 COPY pyproject.toml ./
 COPY src ./src
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir .[rss,twitter,admin]
 
 # Role comes from CT_ROLE (set per-service in docker-compose); --role falls back to it.
 CMD ["python", "-m", "china_today.main"]

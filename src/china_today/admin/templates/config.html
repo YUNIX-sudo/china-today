@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 style="font-size: 1.1rem; margin: 0 0 0.3rem;">{{ filename }}</h2>
+<p class="muted" style="margin: 0 0 1rem;">
+  Editing <code>{{ name }}</code>. Edits are validated against the config schema
+  before saving — an invalid file is never written to disk, and the pipeline
+  keeps running on the last good version.
+</p>
+
+{% if error %}
+<div class="notice err"><strong>Not saved — validation failed:</strong>
+{{ error }}</div>
+{% endif %}
+
+{% if saved %}
+<div class="notice ok">Saved — workers will hot-reload {{ filename }} automatically.</div>
+{% endif %}
+
+<form method="post" action="/config/{{ name }}">
+  <textarea
+    name="content"
+    rows="25"
+    spellcheck="false"
+    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font-size: 0.9rem; resize: vertical;"
+  >{{ text }}</textarea>
+  <div style="margin-top: 0.75rem;">
+    <button type="submit" class="btn">Save</button>
+  </div>
+</form>
+
+{% endblock %}

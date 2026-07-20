@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>China Today — Admin</title>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --border: #e0e2e7;
+    --text: #1c1f26;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --ok-bg: #e7f7ed;
+    --ok-border: #a7e3bb;
+    --ok-text: #14713d;
+    --err-bg: #fdecec;
+    --err-border: #f3b4b4;
+    --err-text: #a01313;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 1.5rem;
+  }
+  header .inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 600;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    margin-right: 1.1rem;
+  }
+  nav a:hover { color: var(--accent); text-decoration: underline; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f0f1f4;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.secondary {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.secondary:hover { background: #f0f1f4; }
+  code, pre, textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .notice {
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    border: 1px solid;
+  }
+  .notice.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+  .notice.err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); white-space: pre-wrap; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #14161a;
+      --panel: #1c1f26;
+      --border: #2c303a;
+      --text: #e6e8eb;
+      --muted: #9aa1ac;
+      --accent: #4f8dfd;
+      --accent-hover: #6ea1fd;
+      --ok-bg: #103820;
+      --ok-border: #1f5c37;
+      --ok-text: #7be3a2;
+      --err-bg: #3a1414;
+      --err-border: #632222;
+      --err-text: #f29b9b;
+    }
+    th { background: #22252d; }
+    tr:hover td { background: #21242c; }
+    .btn.secondary:hover { background: #22252d; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>China Today — Admin</h1>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/config/filters">filters.yaml</a>
+      <a href="/config/sources">sources.yaml</a>
+      <a href="/config/llm">llm.yaml</a>
+    </nav>
+  </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

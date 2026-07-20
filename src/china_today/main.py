@@ -27,6 +27,7 @@ from .ingest import ingest as ingest_post
 from .llm.provider import build_provider
 from .models import Post
 from .queue import Queue
+from .recovery import recover
 from .workers.l1_worker import L1Worker
 from .workers.l2_worker import L2Worker
 
@@ -82,6 +83,11 @@ async def async_main(role: str) -> None:
     await db.connect()
     await queue.setup()
     metrics.serve(int(os.getenv("CT_METRICS_PORT", "9000")))
+
+    # Re-enqueue posts stuck in Postgres if Redis was wiped. Roles that own a
+    # queue stage run the matching recovery; `all` covers both.
+    if role in ("l1", "l2", "all"):
+        await recover(db, queue)
 
     tasks: list[asyncio.Task] = []
     # config hot-reload watcher (affects L1 filters / llm settings live)

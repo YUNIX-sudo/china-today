@@ -124,6 +124,60 @@ class Database:
         row = await self.pool.fetchrow("SELECT * FROM posts WHERE id = $1", post_id)
         return _row_to_post(row) if row else None
 
+    # ---- admin / observability ----------------------------------------
+
+    async def recent_posts(
+        self, *, status: Status | None = None, limit: int = 50
+    ) -> list[Post]:
+        """Latest posts, optionally filtered by status. For the admin panel /
+        L1 calibration (inspect what passed vs was dropped and why).
+        """
+        if status is None:
+            rows = await self.pool.fetch(
+                "SELECT * FROM posts ORDER BY collected_at DESC LIMIT $1", limit
+            )
+        else:
+            rows = await self.pool.fetch(
+                "SELECT * FROM posts WHERE status = $1 "
+                "ORDER BY collected_at DESC LIMIT $2",
+                status.value, limit,
+            )
+        return [_row_to_post(r) for r in rows]
+
+    async def ids_in_status(
+        self, status: Status, *, limit: int = 10000
+    ) -> list[tuple[int, str]]:
+        """(id, priority) for posts in a given status — used by the startup
+        recovery pass to re-enqueue work lost from a wiped Redis.
+        """
+        rows = await self.pool.fetch(
+            "SELECT id, priority FROM posts WHERE status = $1 "
+            "ORDER BY collected_at LIMIT $2",
+            status.value, limit,
+        )
+        return [(r["id"], r["priority"]) for r in rows]
+
+    async def status_counts(self) -> dict[str, int]:
+        rows = await self.pool.fetch(
+            "SELECT status, count(*) AS n FROM posts GROUP BY status"
+        )
+        return {r["status"]: r["n"] for r in rows}
+
+    async def drop_reasons(self, *, limit: int = 20) -> list[tuple[str, int]]:
+        """Top L1 rejection reasons — which stop-words/rules fire most, so the
+        editor can calibrate `filters.yaml`.
+        """
+        rows = await self.pool.fetch(
+            """
+            SELECT split_part(l1_reason, ':', 1) AS reason, count(*) AS n
+            FROM posts
+            WHERE status = $1 AND l1_reason IS NOT NULL
+            GROUP BY reason ORDER BY n DESC LIMIT $2
+            """,
+            Status.L1_REJECTED.value, limit,
+        )
+        return [(r["reason"], r["n"]) for r in rows]
+
 
 def _row_to_post(row: asyncpg.Record) -> Post:
     data = dict(row)

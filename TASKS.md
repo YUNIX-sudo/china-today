@@ -64,5 +64,11 @@ Quickstart: prereqs, `.env` setup, download a GGUF into `models/`, `docker compo
 
 - **Twitter/X collector** (`collectors/twitter.py`) — twscrape rotating account pool (per-account proxies), handle-timeline or search-query refs, exponential backoff on rate-limit/scrape failure, lazy/optional dep, wired into `main.py`, example sources + env fields. `test_twitter.py` offline. `accounts.db` gitignored.
 
-### Later (roadmap 4+)
-Prefect orchestration, Claude Batch API tuning, admin panel (FastAPI+HTMX), worker integration tests (need Postgres/Redis fixtures).
+- **Admin panel** (`admin/app.py` + `templates/`) — FastAPI + HTMX. Dashboard (status counts, top L1 drop reasons, recent posts), post inspector filterable by status, browser YAML editor for filters/sources/llm with **schema validation before write** + watchfiles hot-reload. New DB queries: `recent_posts`, `status_counts`, `drop_reasons`, `ids_in_status`. `admin` service + config mounts in compose, `.[admin]` extra. `test_admin.py`.
+- **Startup recovery** (`recovery.py`) — re-enqueues posts stuck in Postgres (`collected`→L1, `l1_passed`→L2, priority preserved) if Redis was wiped; wired into orchestrator boot. `test_recovery.py`.
+- **Fix**: container config-dir resolution (`/app/config` mount vs site-packages install), `CT_CONFIG_DIR` override.
+
+Tests total: **31 passing**, all offline.
+
+### Later (roadmap 4, optional)
+Prefect orchestration (asyncio loop works today), Claude Batch API tuning, worker integration tests (need live Postgres/Redis fixtures).

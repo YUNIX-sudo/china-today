@@ -1,0 +1,61 @@
+{% set status_emoji = {
+  "collected": "📥",
+  "l1_passed": "➡️",
+  "l1_rejected": "🚫",
+  "l2_passed": "✅",
+  "l2_rejected": "❌",
+  "published": "📣",
+  "duplicate": "🔁",
+  "error": "⚠️",
+} %}
+{% set status_color = {
+  "collected": "#6b7280",
+  "l1_passed": "#2563eb",
+  "l1_rejected": "#b45309",
+  "l2_passed": "#15803d",
+  "l2_rejected": "#b91c1c",
+  "published": "#7c3aed",
+  "duplicate": "#6b7280",
+  "error": "#b91c1c",
+} %}
+
+{% if posts %}
+<table>
+  <thead>
+    <tr>
+      <th>Collected</th>
+      <th>Source</th>
+      <th>Source ref</th>
+      <th>Status</th>
+      <th>Score</th>
+      <th>Text / summary</th>
+      <th>L1 reason</th>
+      <th>Link</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for post in posts %}
+    <tr>
+      <td class="muted" style="white-space: nowrap;">{{ post.collected_at.strftime("%Y-%m-%d %H:%M") if post.collected_at else "-" }}</td>
+      <td>{{ post.source.value }}</td>
+      <td>{{ post.source_ref }}</td>
+      <td style="white-space: nowrap; color: {{ status_color.get(post.status.value, 'inherit') }};">
+        {{ status_emoji.get(post.status.value, "") }} {{ post.status.value }}
+      </td>
+      <td>{{ post.importance_score if post.importance_score is not none else "-" }}</td>
+      <td>{{ (post.summary or post.text or "")|truncate(120) }}</td>
+      <td class="muted">{{ post.l1_reason or "-" }}</td>
+      <td>
+        {% if post.url %}
+        <a href="{{ post.url }}" target="_blank" rel="noopener noreferrer">open</a>
+        {% else %}
+        <span class="muted">-</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No posts found.</p>
+{% endif %}

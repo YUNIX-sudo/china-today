@@ -84,6 +84,8 @@ services:
       <<: *common-env
       CT_ROLE: collector
       CT_METRICS_PORT: "9000"
+    volumes:
+      - ./config:/app/config:ro
     ports:
       - "9001:9000"
 
@@ -93,6 +95,8 @@ services:
       <<: *common-env
       CT_ROLE: l1
       CT_METRICS_PORT: "9000"
+    volumes:
+      - ./config:/app/config:ro
     ports:
       - "9002:9000"
 
@@ -103,6 +107,8 @@ services:
       CT_ROLE: l2
       CT_METRICS_PORT: "9000"
       LLAMACPP_URL: http://llm:8080
+    volumes:
+      - ./config:/app/config:ro
     ports:
       - "9003:9000"
     depends_on:
@@ -119,8 +125,28 @@ services:
       <<: *common-env
       CT_ROLE: publisher
       CT_METRICS_PORT: "9000"
+    volumes:
+      - ./config:/app/config:ro
     ports:
       - "9004:9000"
+
+  # Optional admin panel (roadmap step 5, `.[admin]` extra) — dashboard + browser
+  # editing of filters.yaml/sources.yaml/llm.yaml. Writes need the config mount
+  # read-write (unlike the app services above, which only need to read it) so
+  # edits made in the browser land on the host and hot-reload into the workers
+  # via watchfiles.
+  admin:
+    <<: *app-common
+    command: >
+      uvicorn china_today.admin.app:get_asgi_app --factory
+      --host 0.0.0.0 --port 8000
+    environment:
+      <<: *common-env
+      CT_ROLE: admin
+    volumes:
+      - ./config:/app/config
+    ports:
+      - "8000:8000"
 
 volumes:
   postgres_data:

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section style="margin-bottom: 1.5rem;">
+  <h2 style="font-size: 1rem; margin: 0 0 0.6rem;">Status counts</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+    {% if counts %}
+      {% for status, n in counts.items() %}
+      <div class="card" style="min-width: 130px;">
+        <div class="muted">{{ status }}</div>
+        <div style="font-size: 1.5rem; font-weight: 600;">{{ n }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No posts in the database yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section style="margin-bottom: 1.5rem;">
+  <h2 style="font-size: 1rem; margin: 0 0 0.6rem;">Top L1 drop reasons</h2>
+  {% if reasons %}
+  <table>
+    <thead>
+      <tr><th>Reason</th><th>Count</th></tr>
+    </thead>
+    <tbody>
+      {% for reason, n in reasons %}
+      <tr><td>{{ reason }}</td><td>{{ n }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No L1 rejections recorded yet.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2 style="font-size: 1rem; margin: 0 0 0.6rem;">Recent posts</h2>
+
+  <div style="margin-bottom: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem;">
+    <button
+      class="btn secondary"
+      hx-get="/posts"
+      hx-target="#posts"
+      hx-swap="innerHTML">
+      all
+    </button>
+    {% for s in statuses %}
+    <button
+      class="btn secondary"
+      hx-get="/posts?status={{ s }}"
+      hx-target="#posts"
+      hx-swap="innerHTML">
+      {{ s }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <div id="posts">
+    {% include "_posts.html" %}
+  </div>
+</section>
+
+{% endblock %}
