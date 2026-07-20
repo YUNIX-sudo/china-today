@@ -1,0 +1,127 @@
+# China Today — MVP pipeline: collector -> L1 -> Redis Streams -> L2 (local LLM) -> publisher.
+# See CLAUDE.md for architecture. Each app service is the same image, split by CT_ROLE.
+
+x-common-env: &common-env
+  # Container-network endpoints override whatever .env has for local/dev use
+  # (.env.example defaults to localhost, which doesn't resolve inside containers).
+  POSTGRES_DSN: postgresql://china:china@postgres:5432/china_today
+  REDIS_URL: redis://redis:6379/0
+
+x-app-common: &app-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file:
+    - .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: china
+      POSTGRES_PASSWORD: china
+      POSTGRES_DB: china_today
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U china -d china_today"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Local, CPU-only L2 inference. Default path per CLAUDE.md — no GPU, no external API
+  # key required. Drop a GGUF (e.g. Qwen2.5-1.5B-Instruct Q4_K_M) into ./models first.
+  #
+  # To run on a GPU box instead, add an `llm-gpu` service built from a CUDA/Metal
+  # llama.cpp image (e.g. ghcr.io/ggerganov/llama.cpp:server-cuda) with the same
+  # command/volumes, point LLAMACPP_URL at it for the l2 service, and drop this one.
+  # GPU is optional — the pipeline is fully functional on CPU alone.
+  llm:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    volumes:
+      - ./models:/models
+    command: >
+      -m /models/${LLM_MODEL:-qwen2.5-1.5b-instruct-q4_k_m.gguf}
+      --host 0.0.0.0
+      --port 8080
+      -c 4096
+      -t ${LLM_THREADS:-4}
+    ports:
+      - "8080:8080"
+    mem_limit: ${LLM_MEM_LIMIT:-3g}
+    cpus: ${LLM_CPUS:-2}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  collector:
+    <<: *app-common
+    environment:
+      <<: *common-env
+      CT_ROLE: collector
+      CT_METRICS_PORT: "9000"
+    ports:
+      - "9001:9000"
+
+  l1:
+    <<: *app-common
+    environment:
+      <<: *common-env
+      CT_ROLE: l1
+      CT_METRICS_PORT: "9000"
+    ports:
+      - "9002:9000"
+
+  l2:
+    <<: *app-common
+    environment:
+      <<: *common-env
+      CT_ROLE: l2
+      CT_METRICS_PORT: "9000"
+      LLAMACPP_URL: http://llm:8080
+    ports:
+      - "9003:9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      llm:
+        condition: service_healthy
+
+  publisher:
+    <<: *app-common
+    environment:
+      <<: *common-env
+      CT_ROLE: publisher
+      CT_METRICS_PORT: "9000"
+    ports:
+      - "9004:9000"
+
+volumes:
+  postgres_data:
+  redis_data:

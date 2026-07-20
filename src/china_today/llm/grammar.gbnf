@@ -1,0 +1,19 @@
+# GBNF grammar forcing the exact L2 output shape. Small models won't reliably
+# emit clean JSON unconstrained; this makes every token choice valid-by-design.
+# Field order is fixed so the model can't drop or reorder keys.
+
+root ::= "{" ws
+  "\"is_relevant\":" ws boolean "," ws
+  "\"importance_score\":" ws score "," ws
+  "\"reasoning\":" ws string "," ws
+  "\"summary\":" ws string ws
+"}"
+
+boolean ::= "true" | "false"
+score   ::= "1" | "2" | "3" | "4" | "5"
+
+string  ::= "\"" char* "\""
+char    ::= [^"\\] | "\\" (["\\/bfnrt] | "u" hex hex hex hex)
+hex     ::= [0-9a-fA-F]
+
+ws      ::= [ \t\n]*

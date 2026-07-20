@@ -1,0 +1,39 @@
+# L2 filter (LLM) — config.LLMConfig
+#
+# Hot-reloaded via watchfiles. Defaults tuned for Qwen2.5-1.5B-Instruct, GGUF, Q4_K_M
+# quant (~1 GB), served locally by llama.cpp's `llama-server` — no GPU, no external
+# API key required. Structured JSON output is enforced via GBNF grammar in llama.cpp,
+# not by trusting the model's formatting.
+
+# LLMProvider backend: local_llamacpp | anthropic_api
+provider: local_llamacpp
+
+# GGUF filename (resolved inside the mounted models/ volume) or an anthropic model id
+# when provider: anthropic_api.
+model: qwen2.5-1.5b-instruct-q4_k_m.gguf
+
+# CPU threads for llama.cpp inference. Tune down on weaker boxes, up to core count
+# on beefier ones.
+n_threads: 4
+
+# Context window (tokens). 4096 is enough for a news post + summary/reasoning JSON.
+n_ctx: 4096
+
+# Sampling temperature — kept low for consistent relevance/importance scoring.
+temperature: 0.2
+
+# Max tokens generated per response (summary + reasoning + JSON scaffolding).
+max_tokens: 512
+
+# --- Escalation (optional, gated by ESCALATION_ENABLED / Settings.escalation_enabled) ---
+
+# Anthropic model used for the escalation fallback when a post is whitelist-priority
+# or borderline. Requires anthropic_api_key to be set in .env.
+escalation_model: claude-haiku-4-5-20251001
+
+# Escalate when importance_score is within this margin of relevance_threshold
+# (i.e. a borderline call the local model is unsure about).
+escalation_score_margin: 1
+
+# Minimum importance_score (1-5) for a post to be considered relevant and published.
+relevance_threshold: 3

@@ -1,0 +1,61 @@
+# L1 filter (rule-based, no LLM) — config.FiltersConfig
+#
+# Hot-reloaded via watchfiles: edit and save, no container restart needed.
+# blacklist  — post is dropped if any term matches (case-insensitive token/substr match).
+# whitelist  — post gets priority: high in the L2 queue if any term matches (does NOT
+#              bypass blacklist or min_words — those are checked first).
+# min_words            — minimum word count to keep a text-only post.
+# min_words_with_media — minimum word count when the post has attached media
+#                         (photo/video/doc); 0 means media posts skip the word-count gate.
+
+blacklist:
+  - реклама
+  - промокод
+  - розыгрыш
+  - скидка
+  - дтп
+  - авария
+  - розыск
+  - пропал без вести
+  - гороскоп
+  - гадание
+  - погода
+  - осадки
+  - знакомства
+  - вакансия
+  - резюме
+  - подработка
+  - казино
+  - ставки на спорт
+  - криптоскам
+  - астрология
+  - гумор
+  - анекдот
+
+whitelist:
+  - китай
+  - кнр
+  - пекин
+  - шанхай
+  - гонконг
+  - тайвань
+  - брикс
+  - шос
+  - санкции
+  - технологии
+  - полупроводники
+  - микрочипы
+  - юань
+  - си цзиньпин
+  - госсовет кнр
+  - народно-освободительная армия
+  - южно-китайское море
+  - тайваньский пролив
+  - экспортный контроль
+  - редкоземельные металлы
+  - торговая война
+  - huawei
+  - альянс
+
+min_words: 5
+min_words_with_media: 0

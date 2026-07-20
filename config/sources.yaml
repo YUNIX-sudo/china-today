@@ -1,0 +1,27 @@
+# Collector source list — config.SourcesConfig / SourceEntry
+#
+# Hot-reloaded via watchfiles: toggle `enabled` to switch a source on/off without a deploy.
+# type: telegram | twitter | rss  (only `telegram` wired up in the MVP; others are stubs
+#                                   for the RSS/Twitter roadmap steps).
+# ref:  @channel username for telegram, feed URL for rss, handle for twitter.
+
+sources:
+  - name: RIA Novosti Asia desk
+    type: telegram
+    ref: "@ria_asia"
+    enabled: true
+
+  - name: Kommersant China
+    type: telegram
+    ref: "@kommersant_china"
+    enabled: true
+
+  - name: TASS World
+    type: telegram
+    ref: "@tass_world"
+    enabled: true
+
+  - name: RBC Politics (test channel, noisy)
+    type: telegram
+    ref: "@rbc_politics"
+    enabled: false
