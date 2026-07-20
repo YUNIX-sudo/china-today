@@ -36,18 +36,24 @@ log = structlog.get_logger(__name__)
 async def _run_collectors(
     db: Database, queue: Queue, config: ConfigStore, settings
 ) -> None:
+    from .collectors.rss import RSSCollector
     from .collectors.telegram import TelegramCollector
 
     async def _ingest(post: Post) -> int | None:
         return await ingest_post(post, db, queue)
 
     tg_sources = [s for s in config.sources.sources if s.type == "telegram"]
+    rss_sources = [s for s in config.sources.sources if s.type == "rss"]
     tasks = []
     if tg_sources:
         tasks.append(asyncio.create_task(
             TelegramCollector(tg_sources, _ingest, settings).run()
         ))
-    # RSS / Twitter collectors slot in here (roadmap 2 & 3).
+    if rss_sources:
+        tasks.append(asyncio.create_task(
+            RSSCollector(rss_sources, _ingest, settings).run()
+        ))
+    # Twitter collector slots in here (roadmap 3).
     if not tasks:
         log.warning("collectors.none_enabled")
         return

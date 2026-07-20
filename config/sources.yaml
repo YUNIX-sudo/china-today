@@ -1,8 +1,7 @@
 # Collector source list — config.SourcesConfig / SourceEntry
 #
 # Hot-reloaded via watchfiles: toggle `enabled` to switch a source on/off without a deploy.
-# type: telegram | twitter | rss  (only `telegram` wired up in the MVP; others are stubs
-#                                   for the RSS/Twitter roadmap steps).
+# type: telegram | twitter | rss  (telegram + rss wired up; twitter is a roadmap-3 stub).
 # ref:  @channel username for telegram, feed URL for rss, handle for twitter.
 
 sources:
@@ -25,3 +24,15 @@ sources:
     type: telegram
     ref: "@rbc_politics"
     enabled: false
+
+  # RSS feeds (roadmap 2). ref = feed URL. trafilatura fetches full text when
+  # the feed only carries a teaser.
+  - name: Xinhua World
+    type: rss
+    ref: "http://www.xinhuanet.com/english/rss/worldrss.xml"
+    enabled: true
+
+  - name: Yonhap News
+    type: rss
+    ref: "https://en.yna.co.kr/RSS/news.xml"
+    enabled: true

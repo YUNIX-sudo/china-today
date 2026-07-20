@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     bot_token: str = ""
     editor_chat_id: int = 0
 
+    # RSS collector
+    rss_poll_seconds: int = 300     # how often to re-poll each feed
+
     # LLM
     llamacpp_url: str = "http://localhost:8080"
     anthropic_api_key: str = ""

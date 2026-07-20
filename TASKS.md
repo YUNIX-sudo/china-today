@@ -58,5 +58,9 @@ Note: GPU not required; add commented `llm-gpu` variant note.
 ### S4 — README.md
 Quickstart: prereqs, `.env` setup, download a GGUF into `models/`, `docker compose up`, how to get Telegram api_id/hash, how the pipeline flows, how to edit `config/*.yaml` live. Link back to `CLAUDE.md` for architecture.
 
-### Later (not now — roadmap 2+)
-RSS collector (`collectors/rss.py`, feedparser+trafilatura), Twitter collector (twscrape), Prefect orchestration, admin panel (FastAPI+HTMX), tests.
+### Done since MVP
+- **RSS collector** (`collectors/rss.py`) — feedparser + trafilatura (lazy/optional deps), executor-offloaded blocking calls, full-text extraction when feed carries only a teaser, wired into `main.py`, example feeds in `sources.yaml`. UTC time bug (`mktime` vs `timegm`) fixed.
+- **Tests**: `test_dedup.py`, `test_l1.py`, `test_rss.py` — 20 passing (pure logic, offline).
+
+### Later (roadmap 3+)
+Twitter collector (twscrape + proxy rotation, 429 backoff), Prefect orchestration, admin panel (FastAPI+HTMX), worker integration tests (need Postgres/Redis fixtures).
