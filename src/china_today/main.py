@@ -38,12 +38,14 @@ async def _run_collectors(
 ) -> None:
     from .collectors.rss import RSSCollector
     from .collectors.telegram import TelegramCollector
+    from .collectors.twitter import TwitterCollector
 
     async def _ingest(post: Post) -> int | None:
         return await ingest_post(post, db, queue)
 
     tg_sources = [s for s in config.sources.sources if s.type == "telegram"]
     rss_sources = [s for s in config.sources.sources if s.type == "rss"]
+    tw_sources = [s for s in config.sources.sources if s.type == "twitter"]
     tasks = []
     if tg_sources:
         tasks.append(asyncio.create_task(
@@ -53,7 +55,10 @@ async def _run_collectors(
         tasks.append(asyncio.create_task(
             RSSCollector(rss_sources, _ingest, settings).run()
         ))
-    # Twitter collector slots in here (roadmap 3).
+    if tw_sources:
+        tasks.append(asyncio.create_task(
+            TwitterCollector(tw_sources, _ingest, settings).run()
+        ))
     if not tasks:
         log.warning("collectors.none_enabled")
         return

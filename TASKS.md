@@ -62,5 +62,7 @@ Quickstart: prereqs, `.env` setup, download a GGUF into `models/`, `docker compo
 - **RSS collector** (`collectors/rss.py`) — feedparser + trafilatura (lazy/optional deps), executor-offloaded blocking calls, full-text extraction when feed carries only a teaser, wired into `main.py`, example feeds in `sources.yaml`. UTC time bug (`mktime` vs `timegm`) fixed.
 - **Tests**: `test_dedup.py`, `test_l1.py`, `test_rss.py` — 20 passing (pure logic, offline).
 
-### Later (roadmap 3+)
-Twitter collector (twscrape + proxy rotation, 429 backoff), Prefect orchestration, admin panel (FastAPI+HTMX), worker integration tests (need Postgres/Redis fixtures).
+- **Twitter/X collector** (`collectors/twitter.py`) — twscrape rotating account pool (per-account proxies), handle-timeline or search-query refs, exponential backoff on rate-limit/scrape failure, lazy/optional dep, wired into `main.py`, example sources + env fields. `test_twitter.py` offline. `accounts.db` gitignored.
+
+### Later (roadmap 4+)
+Prefect orchestration, Claude Batch API tuning, admin panel (FastAPI+HTMX), worker integration tests (need Postgres/Redis fixtures).

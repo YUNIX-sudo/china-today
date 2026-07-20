@@ -21,6 +21,7 @@ venv/
 !.env.example
 *.session
 *.session-journal
+accounts.db
 
 # models (large GGUF weights live here, not in git)
 models/

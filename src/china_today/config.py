@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     # RSS collector
     rss_poll_seconds: int = 300     # how often to re-poll each feed
 
+    # Twitter/X collector (twscrape — sessions pool with per-account proxies)
+    twitter_poll_seconds: int = 300
+    twitter_limit: int = 20         # max tweets fetched per source per poll
+    twitter_accounts_db: str = "accounts.db"  # twscrape sqlite pool (pre-seeded via CLI)
+
     # LLM
     llamacpp_url: str = "http://localhost:8080"
     anthropic_api_key: str = ""

@@ -36,3 +36,15 @@ sources:
     type: rss
     ref: "https://en.yna.co.kr/RSS/news.xml"
     enabled: true
+
+  # Twitter/X (roadmap 3). ref = @handle (user timeline) or a search query
+  # (contains a space or leading #). Needs a seeded twscrape accounts pool.
+  - name: Global Times
+    type: twitter
+    ref: "@globaltimesnews"
+    enabled: false
+
+  - name: BRICS search
+    type: twitter
+    ref: "BRICS summit"
+    enabled: false
