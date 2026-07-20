@@ -107,7 +107,7 @@ class LLMConfig(BaseModel):
     temperature: float = 0.2
     max_tokens: int = 512
     # escalation
-    escalation_model: str = "claude-haiku-4-5-20251001"
+    escalation_model: str = "claude-haiku-4-5"
     escalation_score_margin: int = 1     # scores within margin of threshold escalate
     relevance_threshold: int = 3         # importance_score >= this -> publish
 

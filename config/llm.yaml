@@ -29,7 +29,7 @@ max_tokens: 512
 
 # Anthropic model used for the escalation fallback when a post is whitelist-priority
 # or borderline. Requires anthropic_api_key to be set in .env.
-escalation_model: claude-haiku-4-5-20251001
+escalation_model: claude-haiku-4-5
 
 # Escalate when importance_score is within this margin of relevance_threshold
 # (i.e. a borderline call the local model is unsure about).

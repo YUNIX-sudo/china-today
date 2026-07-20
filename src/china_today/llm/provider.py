@@ -58,6 +58,12 @@ class LLMProvider(ABC):
     @abstractmethod
     async def analyze(self, post: Post) -> L2Result: ...
 
+    async def wait_ready(self, *, timeout: float = 120.0) -> None:
+        """Block until the backend can serve requests. Default: assume ready
+        (e.g. a hosted API). Local backends override to poll a health endpoint.
+        """
+        return None
+
     async def close(self) -> None:  # override if backend holds resources
         return None
 
@@ -70,6 +76,32 @@ class LocalLlamaCpp(LLMProvider):
         self._cfg = cfg
         self._grammar = GRAMMAR_PATH.read_text(encoding="utf-8")
         self._client = httpx.AsyncClient(timeout=120.0)
+
+    async def wait_ready(self, *, timeout: float = 120.0) -> None:
+        """Poll llama-server /health until it reports ready or timeout.
+
+        The `llm` container loads the GGUF at startup, which can take a while
+        on a weak CPU. Without this, the L2 worker would fail its first batch
+        of requests while the model is still loading.
+        """
+        import asyncio
+        import time
+
+        deadline = time.monotonic() + timeout
+        delay = 1.0
+        while True:
+            try:
+                resp = await self._client.get(f"{self._url}/health")
+                if resp.status_code == 200:
+                    log.info("llm.ready", url=self._url)
+                    return
+            except Exception:  # noqa: BLE001 — server not up yet
+                pass
+            if time.monotonic() >= deadline:
+                log.warning("llm.health_timeout", url=self._url, timeout=timeout)
+                return
+            await asyncio.sleep(delay)
+            delay = min(delay * 1.5, 10.0)
 
     async def analyze(self, post: Post) -> L2Result:
         # llama-server /completion: prompt via chat template + grammar.
@@ -149,6 +181,9 @@ class EscalatingProvider(LLMProvider):
             return True
         margin = self._cfg.escalation_score_margin
         return abs(result.importance_score - self._cfg.relevance_threshold) <= margin
+
+    async def wait_ready(self, *, timeout: float = 120.0) -> None:
+        await self._local.wait_ready(timeout=timeout)
 
     async def analyze(self, post: Post) -> L2Result:
         result = await self._local.analyze(post)

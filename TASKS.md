@@ -70,5 +70,12 @@ Quickstart: prereqs, `.env` setup, download a GGUF into `models/`, `docker compo
 
 Tests total: **31 passing**, all offline.
 
+### Hardening pass
+- **Structured logging** (`logging_setup.py`) — structlog config (level + console/json renderer via `CT_LOG_LEVEL`/`CT_LOG_FORMAT`); wired into orchestrator + admin. Previously structlog ran unconfigured everywhere.
+- **L2 resilience** — `wait_ready()` polls llama-server `/health` before the L2 worker consumes (model load can be slow on weak CPUs); transient `analyze()` failures retry with exponential backoff (3 attempts) before a post is marked `ERROR`. `test_l2_retry.py`.
+- **Anthropic provider** — verified against current Claude API reference (tool_use-forced structured output is valid + max-compatible; SDK auto-retries 429/5xx). Escalation model → bare alias `claude-haiku-4-5`.
+
+Tests total: **33 passing**, all offline.
+
 ### Later (roadmap 4, optional)
 Prefect orchestration (asyncio loop works today), Claude Batch API tuning, worker integration tests (need live Postgres/Redis fixtures).

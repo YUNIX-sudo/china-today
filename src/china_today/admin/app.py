@@ -32,6 +32,7 @@ from ..config import (
     get_settings,
 )
 from ..db import Database
+from ..logging_setup import setup_logging
 from ..models import Status
 
 log = structlog.get_logger(__name__)
@@ -47,6 +48,7 @@ _CONFIG_FILES: dict[str, tuple[str, type[BaseModel]]] = {
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    setup_logging()
     settings = settings or get_settings()
     config = ConfigStore(settings)
     db = Database(settings.postgres_dsn)

@@ -25,6 +25,7 @@ from .config import ConfigStore, get_settings
 from .db import Database
 from .ingest import ingest as ingest_post
 from .llm.provider import build_provider
+from .logging_setup import setup_logging
 from .models import Post
 from .queue import Queue
 from .recovery import recover
@@ -75,6 +76,7 @@ async def _run_publisher(db: Database, queue: Queue, settings) -> None:
 
 
 async def async_main(role: str) -> None:
+    setup_logging()
     settings = get_settings()
     config = ConfigStore(settings)
     db = Database(settings.postgres_dsn)
